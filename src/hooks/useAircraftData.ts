@@ -36,7 +36,7 @@ export function useAircraftData() {
         const { lamin, lamax, lomin, lomax } = ALBERTA_BBOX;
 
         // Hits the local Vite proxy path, not OpenSky directly — see note above
-        const url = `/opensky-api/states/all?lamin=${lamin}&lomin=${lomin}&lamax=${lamax}&lomax=${lomax}`;
+        const url = `/api/opensky?lamin=${lamin}&lomin=${lomin}&lamax=${lamax}&lomax=${lomax}`;
 
         const res = await fetch(url);
 

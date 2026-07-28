@@ -7,13 +7,4 @@ export default defineConfig({
   optimizeDeps: {
     exclude: ['maplibre-gl'],
   },
-  server: {
-    proxy: {
-      '/opensky-api': {
-        target: 'https://opensky-network.org',
-        changeOrigin: true,
-        rewrite: (path) => path.replace(/^\/opensky-api/, '/api'),
-      },
-    }
-  }
 })
