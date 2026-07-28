@@ -10,12 +10,21 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   try {
     const openSkyRes = await fetch(url);
-    const data = await openSkyRes.json();
 
-    // Forward OpenSky's status code (e.g. 429 on rate limit) so the frontend's
-    // existing error handling in useAircraftData.ts still works unchanged
+    // Guard against non-JSON responses (e.g. OpenSky returning an HTML error
+    // page or empty body), which would otherwise crash res.json() below
+    const text = await openSkyRes.text();
+    let data;
+    try {
+      data = JSON.parse(text);
+    } catch {
+      console.error('OpenSky returned non-JSON response:', text.slice(0, 200));
+      return res.status(502).json({ error: 'OpenSky returned an unexpected response' });
+    }
+
     res.status(openSkyRes.status).json(data);
   } catch (err) {
+    console.error('Proxy fetch failed:', err);
     res.status(500).json({ error: 'Failed to reach OpenSky API' });
   }
 }
